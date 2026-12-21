@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Private Vault</title>
+<meta name="claude:search" content="A password-protected private photo vault. Enter a 6-digit code twice to unlock, then upload photos, organise them into folders and optionally lock a folder with its own password. Dark navy lock screen with an orange and black gallery; photos are encrypted in the browser.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'unsafe-inline' 'self';connect-src 'self';object-src 'none';style-src 'unsafe-inline' https://fonts.googleapis.com;font-src https://fonts.gstatic.com;img-src blob: data:;base-uri 'none';form-action 'none'">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#070b14">
+<link rel="icon" href="data:,">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070b14;--dk:#121212;--ln:#ffffff1f;--mu:#8e96aa;--or:#ff5a1f;--or2:#ff7a3c;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:inherit;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:#fff;font:500 15px/1.4 "Plus Jakarta Sans",Inter,system-ui,sans-serif;overflow-x:hidden;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+[hidden]{display:none!important}
+@keyframes up{from{opacity:0;transform:translateY(24px) scale(.97)}}
+@keyframes fi{from{opacity:0}}
+/* gate */
+#gate{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;background:radial-gradient(70% 55% at 50% 38%,#111c40,var(--bg) 70%);overflow:hidden;transition:opacity .7s,visibility .7s}
+#gate.gone{opacity:0;visibility:hidden;pointer-events:none}
+.orb{position:absolute;width:70vmax;height:70vmax;border-radius:50%;filter:blur(100px);background:#2a3a8a;opacity:.3;left:-25vmax;top:-20vmax;animation:dr 14s ease-in-out infinite alternate}
+.orb+.orb{background:var(--or);opacity:.1;left:auto;top:auto;right:-30vmax;bottom:-30vmax;animation-duration:19s}
+@keyframes dr{to{transform:translate(9vmax,7vmax) scale(1.15)}}
+.card{position:relative;width:min(92vw,360px);padding:24px 20px 22px;text-align:center;border:1px solid var(--ln);border-radius:30px;background:linear-gradient(180deg,#131d38,#0a1020);box-shadow:0 30px 90px #000b,inset 0 1px #ffffff14;animation:up .8s both}
+#pl{width:112px;height:auto;animation:fl 4s ease-in-out infinite}
+@keyframes fl{50%{transform:translateY(-7px)}}
+#sh{transform-box:fill-box;transform-origin:0 100%;transition:transform .7s cubic-bezier(.3,1.6,.5,1)}
+#pl.open #sh{transform:translateY(-14px) rotate(-16deg)}
+h2{margin:4px 0;font-size:22px;font-weight:800}
+.sb{color:var(--mu);font-size:13px;margin:0}
+.ot{position:relative;display:flex;gap:7px;justify-content:center;margin:20px 0 14px}
+.ot input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px}
+.bx{width:41px;height:48px;border-radius:12px;border:1px solid var(--ln);background:#ffffff0a;display:grid;place-items:center;font-size:24px;font-weight:800;transition:border-color .2s,box-shadow .2s}
+.bx.on{border-color:#fff;box-shadow:0 0 0 4px #ffffff18}
+.bx.f{animation:pop .25s}
+@keyframes pop{50%{transform:scale(1.14)}}
+.sk{animation:sk .45s}
+@keyframes sk{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+#gm{font-size:12.5px;color:var(--mu);min-height:18px}
+#gm.er{color:#ff7a6b}
+.dt{display:flex;gap:6px;justify-content:center;margin-top:12px}
+.dt i{width:22px;height:4px;border-radius:4px;background:#ffffff22;transition:background .4s}
+.dt i.a{background:var(--or)}
+/* vault */
+#app{background:var(--dk);min-height:100vh;transition:filter .2s}
+#app.pv{filter:blur(28px)}
+.hero{padding:16px 22px 34px;border-radius:0 0 44px 44px;background:linear-gradient(160deg,#ff6a2b,#e8420a 45%,#7a1f0d);background-size:200% 200%;animation:gr 12s ease infinite alternate;min-height:320px}
+@keyframes gr{to{background-position:100% 100%}}
+nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:34px}
+.lg{font-size:18px;font-weight:800}
+.hi{margin:0;font-size:17px;font-weight:700;opacity:.9}
+h1{font-size:clamp(40px,12vw,64px);line-height:1;font-weight:800;margin:6px 0 10px;letter-spacing:-.02em}
+.hs{margin:0 0 20px;opacity:.8;font-size:13.5px}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:10px 10px 10px 16px;border-radius:99px;font-weight:700;font-size:14px;transition:transform .15s}
+.pill:active{transform:scale(.94)}
+.pill.w{background:#fff;color:#111}.pill.o{background:var(--or);color:#fff;box-shadow:0 0 0 2px #fff4}.pill.x{background:#0006;color:#fff;padding-right:16px}
+.pill i{font-style:normal;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--or);color:#fff}
+.pill.o i{background:#fff;color:var(--or)}
+.sec{padding:30px 16px 40px}
+.or{color:var(--or2);font-weight:700;font-size:14px}
+.sec h2{font-size:28px;margin:2px 0 14px;letter-spacing:-.01em}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(2,1fr);margin-bottom:28px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(4,1fr)}}
+.fc{background:#1a1a1a;border:1px solid #ffffff14;border-radius:26px;padding:18px;text-align:left;display:flex;flex-direction:column;gap:6px;min-height:120px;animation:up .6s both;transition:border-color .2s,transform .15s}
+.fc:active{transform:scale(.96);border-color:var(--or)}
+.fc .ic{font-size:26px}.fc small{color:var(--mu)}
+.pt{aspect-ratio:3/4;border-radius:24px;overflow:hidden;background:#1d1d1d;padding:0;animation:up .6s both}
+.pt img{width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.1);transition:opacity .6s,transform .8s;-webkit-user-drag:none}
+.pt.ld img{opacity:1;transform:none}
+.em{color:var(--mu);text-align:center;padding:30px 10px;border:1px dashed var(--ln);border-radius:26px}
+/* overlays */
+#lb{position:fixed;inset:0;z-index:15;background:#000e;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(12px + env(safe-area-inset-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px));animation:fi .3s}
+#li{max-width:100%;max-height:76vh;border-radius:20px;object-fit:contain;-webkit-user-select:auto;user-select:auto;animation:up .4s both}
+.cap{display:flex;gap:12px;align-items:center;margin-top:14px;color:var(--mu);font-size:13px}
+#lx{position:absolute;right:14px;top:calc(12px + env(safe-area-inset-top,0px));width:40px;height:40px;border-radius:50%;background:#ffffff22;font-size:18px}
+#md{position:fixed;inset:0;z-index:30;background:#000a;display:grid;place-items:center;padding:16px;animation:fi .2s}
+.mc{width:min(92vw,340px);background:#151b2e;border:1px solid var(--ln);border-radius:26px;padding:22px;animation:up .4s both}
+.mc h3{margin:0 0 12px;font-size:18px}
+#mi{width:100%;padding:13px 14px;border-radius:14px;border:1px solid var(--ln);background:#ffffff0d;color:#fff;font:inherit;font-size:16px;outline:0;-webkit-user-select:text;user-select:text}
+#mi:focus{border-color:var(--or)}
+.r{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+.r .pill{padding:10px 18px}
+#ts{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);opacity:0;background:#fff;color:#111;padding:10px 18px;border-radius:99px;font-weight:700;font-size:14px;z-index:40;transition:.35s;pointer-events:none;white-space:nowrap}
+#ts.s{opacity:1;transform:translate(-50%,0)}
+button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{body{display:none}}
+/* iOS glass */
+:root{--gl:#ffffff1f;--gb:#ffffff3d}
+#app{position:relative;isolation:isolate;background:none}
+#app::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(55vmax 55vmax at 92% 4%,#ff5a1fd9,transparent 62%),radial-gradient(60vmax 60vmax at 0% 58%,#a3300fb3,transparent 62%),radial-gradient(48vmax 48vmax at 100% 100%,#ff7a3c70,transparent 62%),#0b0b0d;animation:dr2 18s ease-in-out infinite alternate}
+@keyframes dr2{to{transform:scale(1.18) translate(-3vmax,2vmax)}}
+.hero{background:none;animation:none;border-radius:0;min-height:0;padding:44px 22px 8px}
+nav,#up,#nf,#bk,#lk{display:none}
+.fc,.pt,.em,.mc,.cap,.pill.w,.pill.x,#dock,#lx{background:var(--gl);-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);border:1px solid var(--gb);box-shadow:inset 0 1px 0 #ffffff59,0 12px 32px #0005}
+.pill.w,.pill.x{color:#fff}.pill.w i{background:#ffffff33}
+.sec{padding-bottom:130px}
+#lb{background:#000a;-webkit-backdrop-filter:blur(34px) saturate(150%);backdrop-filter:blur(34px) saturate(150%)}
+#li{pointer-events:none;-webkit-touch-callout:none}
+.cap{padding:8px 10px 8px 18px;border-radius:32px;flex-wrap:wrap;justify-content:center}
+.mc{background:#1b2033b8}
+#dock{position:fixed;left:0;right:0;margin:0 auto;width:max-content;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:10;display:flex;gap:4px;padding:7px;border-radius:36px}
+#dock button{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:74px;padding:9px 12px;border-radius:28px;font-size:20px;line-height:1;transition:background .2s,transform .15s}
+#dock button:active{background:#ffffff33;transform:scale(.92)}
+#dock small{font-size:11px;font-weight:700}
+#d1{background:linear-gradient(#ff8a4c,#ff5a1f)}
+</style></head><body>
+
+<div id="gate"><i class="orb"></i><i class="orb"></i>
+<div class="card" id="cd">
+<svg id="pl" viewBox="0 0 120 130" aria-hidden="true"><defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3040"/><stop offset="1" stop-color="#06070b"/></linearGradient></defs>
+<path id="sh" d="M32 58V40a28 28 0 0 1 56 0v18" fill="none" stroke="#3b4258" stroke-width="10" stroke-linecap="round"/>
+<rect x="14" y="56" width="92" height="66" rx="12" fill="url(#g1)" stroke="#ffffff22"/>
+<circle cx="60" cy="86" r="9" fill="none" stroke="#ff5a1f" stroke-width="3"/><path d="M60 95v11" stroke="#ff5a1f" stroke-width="3" stroke-linecap="round"/></svg>
+<h2 id="gt">6 digit code</h2><p class="sb" id="gs">Enter your private vault code</p>
+<div class="ot" id="ot"><b class="bx"></b><b class="bx"></b><b class="bx"></b><b class="bx"></b><b class="bx"></b><b class="bx"></b>
+<input id="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" aria-label="6 digit code"></div>
+<div id="gm"></div><div class="dt"><i class="a"></i><i></i></div>
+</div></div>
+
+<div id="app" hidden>
+<header class="hero">
+<nav><b class="lg">Vault</b><button class="pill w" id="lk">Lock now <i>→</i></button></nav>
+<p class="hi" id="hi"></p><h1 id="ht"></h1><p class="hs" id="hs"></p>
+<div class="acts"><button class="pill o" id="up">Upload photos <i>↑</i></button><button class="pill w" id="nf">New folder <i>+</i></button><button class="pill w" id="bk" hidden>← Back</button></div>
+</header>
+<main class="sec">
+<div id="fh"><span class="or">Organise</span><h2>Your folders</h2><div class="grid" id="fg"></div></div>
+<span class="or">Gallery</span><h2 id="ph">Photos</h2><div class="grid" id="pg"></div>
+<p class="em" id="em" hidden>Nothing here yet. Tap “Upload photos” to add your first one.</p>
+</main></div>
+
+<div id="dock" hidden><button id="d1">↑<small>Upload</small></button><button id="d2">+<small>Folder</small></button><button id="d3">🔒<small>Lock</small></button></div>
+<input type="file" id="fi" accept="image/*" multiple hidden>
+<div id="lb" hidden><button id="lx" aria-label="Close">✕</button><img id="li" alt=""><div class="cap"><span id="lc"></span><button class="pill w" id="dl">Download <i>↓</i></button></div></div>
+<div id="md" hidden><div class="mc"><h3 id="mt"></h3><input id="mi" autocomplete="off"><div class="r"><button class="pill w" id="mc">Cancel</button><button class="pill o" id="mo">OK</button></div></div></div>
+<div id="ts"></div>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s),enc=new TextEncoder(),dec=new TextDecoder(),S=crypto.subtle;
+const SALT='aa9d368a00050b701747c28a54f2baa8',VER='3a663a791bf644ce0ed7c8be43c41b5bc3c7aa5e2c7b16c94014e7cafdb77de5',IT=300000,DSALT='cc6a86280de8c7f6a92d25b3ade7e2e7',DVER='41776891c1de48612541a1cc920cfb974e7aaa77adee066b7b6e08611c3177cb';
+const hx=h=>Uint8Array.from(h.match(/../g),x=>parseInt(x,16)),xh=u=>[...u].map(x=>x.toString(16).padStart(2,'0')).join(''),rnd=n=>crypto.getRandomValues(new Uint8Array(n)),uid=()=>xh(rnd(8));
+async function kdf(p,s,it=IT){const k=await S.importKey('raw',enc.encode(p),'PBKDF2',false,['deriveBits']);return new Uint8Array(await S.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:s,iterations:it},k,256))}
+async function sh(t,K){const d=new Uint8Array(33);d[0]=t.charCodeAt(0);d.set(K,1);return new Uint8Array(await S.digest('SHA-256',d))}
+const aes=async K=>S.importKey('raw',await sh('k',K),'AES-GCM',false,['encrypt','decrypt']);
+async function chk(p,salt,v,it){const K=await kdf(p,salt,it),h=xh(await sh('v',K));let r=h.length^v.length;for(let i=0;i<h.length;i++)r|=h.charCodeAt(i)^v.charCodeAt(i);return r?null:aes(K)}
+const seal=async(k,d)=>{const iv=rnd(12),c=new Uint8Array(await S.encrypt({name:'AES-GCM',iv},k,d)),o=new Uint8Array(12+c.length);o.set(iv);o.set(c,12);return o.buffer};
+const unseal=async(k,b)=>{const u=new Uint8Array(b);return S.decrypt({name:'AES-GCM',iv:u.slice(0,12)},k,u.slice(12))};
+
+/* storage: everything saved is encrypted */
+let db,MK=null,IX=null,FK={},cur='root',urls=[],gen=0,pick=0,idle;
+const idb=()=>new Promise((r,j)=>{const q=indexedDB.open('pv',1);q.onupgradeneeded=()=>q.result.createObjectStore('k');q.onsuccess=()=>r(q.result);q.onerror=()=>j(q.error)});
+const tx=(m,f)=>new Promise((r,j)=>{const t=db.transaction('k',m),q=f(t.objectStore('k'));t.oncomplete=()=>r(q.result);t.onerror=t.onabort=()=>j(t.error)});
+const dbGet=k=>tx('readonly',s=>s.get(k)),dbSet=(k,v)=>tx('readwrite',s=>s.put(v,k));
+const save=async()=>dbSet('ix',await seal(MK,enc.encode(JSON.stringify(IX))));
+async function loadIx(){db=db||await idb();const r=await dbGet('ix');IX=r?JSON.parse(dec.decode(await unseal(MK,r))):{f:[],p:[]}}
+
+/* helpers */
+const h=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const keyFor=f=>f==='root'?MK:FK[f],cnt=id=>IX.p.filter(p=>p.fid===id).length;
+const clr=()=>{urls.forEach(u=>URL.revokeObjectURL(u));urls=[]};
+const fmt=n=>n>1e6?(n/1e6).toFixed(1)+' MB':Math.max(1,Math.round(n/1e3))+' KB';
+function toast(t){const e=$('#ts');e.textContent=t;e.classList.add('s');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('s'),2400)}
+function ask(t,ph,pw){return new Promise(r=>{const m=$('#md'),i=$('#mi');$('#mt').textContent=t;i.hidden=ph===false;i.placeholder=ph||'';i.type=pw?'password':'text';i.value='';m.hidden=false;if(!i.hidden)i.focus();const d=v=>{m.hidden=true;i.onkeydown=$('#mo').onclick=$('#mc').onclick=null;r(v)};$('#mo').onclick=()=>d(i.value);$('#mc').onclick=()=>d(null);i.onkeydown=e=>{if(e.key==='Enter')d(i.value)}})}
+
+/* vault screen */
+async function render(){
+ clr();const g=++gen,inF=cur!=='root',F=IX.f.find(x=>x.id===cur)||{};
+ $('#hi').textContent=inF?'Inside folder':'Hey, welcome back';
+ $('#ht').textContent=inF?F.n:"KEVIN'S ALBUM";
+ $('#hs').textContent=inF?cnt(cur)+' photos, '+(F.s?'locked with its own password':'protected by the vault code'):IX.f.length+' folders, '+IX.p.length+' photos, all encrypted on this device';
+ $('#nf').hidden=inF;$('#bk').hidden=!inF;$('#fh').hidden=inF;$('#d2').innerHTML=inF?'←<small>Back</small>':'+<small>Folder</small>';$('#ph').textContent=inF?'Photos':'Photos outside folders';
+ const fg=$('#fg'),pg=$('#pg');fg.replaceChildren();pg.replaceChildren();
+ if(!inF)IX.f.forEach((f,i)=>{const c=h('button','fc');c.style.animationDelay=i*70+'ms';c.append(h('span','ic',f.s?'🔒':'📁'),h('b',0,f.n),h('small',0,cnt(f.id)+' photos'));c.onclick=()=>openF(f.id);fg.append(c)});
+ const ps=IX.p.filter(p=>p.fid===cur).sort((a,b)=>b.t-a.t);$('#em').hidden=!!ps.length;
+ ps.forEach((p,i)=>{const t=h('button','pt'),im=h('img');t.style.animationDelay=Math.min(i,14)*50+'ms';t.append(im);t.onclick=()=>view(p);pg.append(t);
+  (async()=>{try{const b=await unseal(keyFor(p.fid),await dbGet('t'+p.id));if(g!==gen||!b.byteLength)return;const u=URL.createObjectURL(new Blob([b],{type:'image/jpeg'}));urls.push(u);im.onload=()=>t.classList.add('ld');im.src=u}catch{}})()});
+}
+async function openF(id){const f=IX.f.find(x=>x.id===id);if(f.s&&!FK[id]){const pw=await ask('Folder password','Enter this folder’s password',1);if(!pw)return;const k=await chk(pw,hx(f.s),f.v);if(!k)return toast('Wrong folder password');FK[id]=k}cur=id;render();scrollTo(0,0)}
+$('#bk').onclick=()=>{delete FK[cur];cur='root';render()};
+
+
+$('#nf').onclick=async()=>{const n=((await ask('New folder','Folder name'))||'').trim();if(!n)return;const f={id:uid(),n:n.slice(0,40)};
+ const pw=await ask('Give this folder its own password?','Leave empty for no extra password',1);if(pw===null)return;
+ if(pw){if(pw.length<4)return toast('Use at least 4 characters');if(await ask('Repeat password','Repeat folder password',1)!==pw)return toast('Passwords do not match');const s=rnd(16);f.s=xh(s);f.v=xh(await sh('v',await kdf(pw,s)))}
+ IX.f.push(f);await save();render()};
+
+/* upload */
+async function thumb(f){try{const b=await createImageBitmap(f),s=Math.min(1,360/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*s);c.height=Math.round(b.height*s);c.getContext('2d').drawImage(b,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(x=>x.arrayBuffer().then(r),'image/jpeg',.72))}catch{return new ArrayBuffer(0)}}
+$('#up').onclick=()=>{pick=Date.now();$('#fi').click()};
+$('#fi').onchange=async e=>{const fs=[...e.target.files],fid=cur,key=keyFor(fid);e.target.value='';let n=0;
+ for(const f of fs){if(!f.type.startsWith('image/'))continue;toast('Encrypting '+(++n)+' of '+fs.length+'…');
+  try{const id=uid();await dbSet('b'+id,await seal(key,await f.arrayBuffer()));await dbSet('t'+id,await seal(key,await thumb(f)));IX.p.push({id,fid,n:f.name,m:f.type,z:f.size,t:Date.now()})}catch{toast('Could not save '+f.name)}}
+ try{await save();render();toast(n+' photo'+(n==1?'':'s')+' locked in')}catch{}};
+
+/* viewer */
+async function view(p){try{const b=await unseal(keyFor(p.fid),await dbGet('b'+p.id)),u=URL.createObjectURL(new Blob([b],{type:p.m}));urls.push(u);$('#li').src=u;$('#lc').textContent=p.n+' · '+fmt(p.z);$('#lb').dataset.id=p.id;$('#lb').hidden=false}catch{toast('Could not open this photo')}}
+$('#lx').onclick=()=>{$('#lb').hidden=true;$('#li').removeAttribute('src')};
+
+
+/* dock + gated download: separate password, own lockout, nothing leaves without it */
+$('#d1').onclick=()=>$('#up').click();$('#d2').onclick=()=>($('#bk').hidden?$('#nf'):$('#bk')).click();$('#d3').onclick=()=>$('#lk').click();
+addEventListener('pagehide',()=>{if(MK)lock()});
+const dlLeft=()=>Math.max(0,Math.ceil((+LS.g('du')-Date.now())/1e3)),EX={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif'};
+$('#dl').onclick=async()=>{const p=IX.p.find(x=>x.id===$('#lb').dataset.id);if(!p)return;const l=dlLeft();if(l)return toast('Download locked. Try again in '+l+'s');
+ const pw=await ask('Download password','Enter download password',1);if(!pw)return;
+ if(!await chk(pw,hx(DSALT),DVER,6e5)){const f=(+LS.g('dff')||0)+1;LS.s('dff',f);if(f>=3)LS.s('du',Date.now()+Math.min(60*2**(f-3),86400)*1e3);return toast(f>=3?'Too many wrong tries. Downloads locked':'Wrong download password')}
+ LS.s('dff',0);
+ try{const d=await(window.claude&&claude.use?claude.use('downloads'):null);if(!d)return toast('Download is not available here');
+  const b=await unseal(keyFor(p.fid),await dbGet('b'+p.id)),ext=EX[p.m]||(p.n.split('.').pop()||'').toLowerCase();
+  await d.save({filename:(p.n.replace(/\.[^.]+$/,'')||'photo')+'.'+ext,data:new Blob([b],{type:p.m})});toast('Photo saved')}
+ catch(e){toast(e&&e.code==='declined'?'Download cancelled':e&&e.code==='host_unavailable'?'Open this page in Chrome to download':'Could not download this photo')}};
+
+/* gate: two code steps, lockout after wrong tries, no reset path */
+const pin=$('#pin'),gm=$('#gm');let step=1,busy=0,tm;
+const LS={g:k=>{try{return localStorage.getItem(k)}catch{return null}},s:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
+const left=()=>Math.max(0,Math.ceil((+LS.g('pu')-Date.now())/1e3));
+const msg=(t,e)=>{gm.textContent=t;gm.className=e?'er':''};
+function draw(){const v=pin.value;document.querySelectorAll('.bx').forEach((b,i)=>{b.textContent=v[i]?'•':'';b.classList.toggle('on',i===Math.min(v.length,5)&&document.activeElement===pin);b.classList.toggle('f',!!v[i])})}
+function setStep(){$('#gt').textContent=step===1?'6 digit code':'Verify again';$('#gs').textContent=step===1?'Enter your private vault code':'Step 2: enter the same code once more';document.querySelectorAll('.dt i').forEach((d,i)=>d.classList.toggle('a',i<step));msg('Step '+step+' of 2')}
+function tick(){clearInterval(tm);const u=()=>{const l=left();if(!l){clearInterval(tm);pin.disabled=false;setStep();return}pin.disabled=true;msg('Too many wrong tries. Try again in '+l+'s',1)};u();tm=setInterval(u,1e3)}
+function fail(){const f=(+LS.g('pf')||0)+1;LS.s('pf',f);const o=$('#ot');o.classList.remove('sk');void o.offsetWidth;o.classList.add('sk');step=1;
+ if(f>=3){LS.s('pu',Date.now()+Math.min(60*2**(f-3),86400)*1e3);tick()}else{setStep();msg('Wrong code. '+(3-f)+' tries left',1)}}
+async function go(){if(busy||left())return;busy=1;const p=pin.value;pin.value='';draw();
+ try{const k=await chk(p,hx(SALT),VER);
+  if(!k)fail();
+  else if(step===1){step=2;setStep();$('#cd').animate([{transform:'scale(.96)'},{transform:'none'}],{duration:380,easing:'ease-out'})}
+  else{LS.s('pf',0);MK=k;await loadIx();$('#pl').classList.add('open');$('#gt').textContent='Unlocked';msg('Welcome back');await new Promise(r=>setTimeout(r,850));$('#gate').classList.add('gone');document.title="KEVIN'S ALBUM";$('#app').hidden=false;$('#dock').hidden=false;cur='root';render();scrollTo(0,0);bump();navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}
+ }catch{MK=null;msg('Could not unlock. Reload and try again',1)}busy=0}
+pin.addEventListener('input',()=>{pin.value=pin.value.replace(/\D/g,'');draw();if(pin.value.length===6)go()});
+pin.addEventListener('focus',draw);pin.addEventListener('blur',draw);$('#cd').onclick=()=>pin.focus();
+
+/* locking: wipes keys + decrypted images from memory */
+function lock(){MK=null;IX=null;FK={};cur='root';gen++;clr();$('#li').removeAttribute('src');$('#lb').hidden=$('#md').hidden=true;$('#fg').replaceChildren();$('#pg').replaceChildren();$('#app').hidden=true;$('#dock').hidden=true;document.title='Private Vault';$('#app').classList.remove('pv');step=1;$('#pl').classList.remove('open');pin.value='';draw();$('#gate').classList.remove('gone');tick()}
+$('#lk').onclick=lock;
+function bump(){clearTimeout(idle);if(MK)idle=setTimeout(lock,6e4)}
+['pointerdown','keydown','scroll','touchstart'].forEach(e=>addEventListener(e,bump,{passive:true}));
+let hid=0;
+document.addEventListener('visibilitychange',()=>{if(!MK)return;const a=$('#app');if(document.hidden){hid=Date.now();a.classList.add('pv')}else{a.classList.remove('pv');if(Date.now()-hid>(Date.now()-pick<6e4?6e4:1e4))lock()}});
+addEventListener('blur',()=>MK&&$('#app').classList.add('pv'));addEventListener('focus',()=>$('#app').classList.remove('pv'));
+
+/* speed bumps only: the real protection is that nothing is stored unencrypted and no password is in this code */
+addEventListener('contextmenu',e=>{e.preventDefault()});
+addEventListener('dragstart',e=>e.preventDefault());
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(e.key==='F12'||(e.ctrlKey||e.metaKey)&&(['u','s','p'].includes(k)||e.shiftKey&&['i','j','c'].includes(k)))e.preventDefault()});
+
+if(!S){msg('Open this page over https for secure mode',1);pin.disabled=true}else{setStep();tick();pin.focus()}
+})();
+</script></body></html>
